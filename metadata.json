@@ -1,0 +1,6 @@
+{
+  "name": "InvertiSOL Salary Manager",
+  "description": "Multi-shop employee management and salary planner with automated attendance, leaves ledger, and bilingual (English/Urdu) reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

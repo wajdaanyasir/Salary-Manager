@@ -1,0 +1,8 @@
+# Prevent downloading SQLite database file
+<Files "database.sqlite">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# Disable directory listing for additional security
+Options -Indexes
