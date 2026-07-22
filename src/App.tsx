@@ -133,10 +133,82 @@ export default function App() {
 
   // State to handle auto-opening the add employee modal from quick-action
   const [autoOpenAddModal, setAutoOpenAddModal] = useState<boolean>(false);
+  const [isLoadedFromServer, setIsLoadedFromServer] = useState<boolean>(false);
 
   // ----------------------------------------
-  // Side-Effects for LocalStorage Persistence
+  // Load Initial Data from Server API (/api/db or api.php for non-Node hosting)
   // ----------------------------------------
+  useEffect(() => {
+    const applyServerData = (d: any) => {
+      if (!d) return;
+      if (d.shops && Array.isArray(d.shops)) setShops(d.shops);
+      if (d.employees && Array.isArray(d.employees)) setEmployees(d.employees);
+      if (d.attendanceRecords && Array.isArray(d.attendanceRecords)) setAttendanceRecords(d.attendanceRecords);
+      if (d.leaveRequests && Array.isArray(d.leaveRequests)) setLeaveRequests(d.leaveRequests);
+      if (d.settings && typeof d.settings === 'object') setSettings(d.settings);
+      if (d.activityLogs && Array.isArray(d.activityLogs)) setActivityLogs(d.activityLogs);
+      if (d.activeShopId) setActiveShopId(d.activeShopId);
+      if (d.language) setLanguage(d.language);
+    };
+
+    fetch('/api/db')
+      .then((res) => {
+        if (!res.ok) throw new Error('Not Node API');
+        return res.json();
+      })
+      .then((res) => {
+        if (res && res.success && res.data) {
+          applyServerData(res.data);
+          setIsLoadedFromServer(true);
+        } else {
+          throw new Error('Fallback to PHP');
+        }
+      })
+      .catch(() => {
+        // Fallback for non-Node PHP Web Hosting
+        fetch('api.php')
+          .then((res) => res.json())
+          .then((res) => {
+            if (res && res.success && res.data) {
+              applyServerData(res.data);
+            }
+          })
+          .catch(() => {})
+          .finally(() => {
+            setIsLoadedFromServer(true);
+          });
+      });
+  }, []);
+
+  // ----------------------------------------
+  // Side-Effects for LocalStorage & Server DB Persistence
+  // ----------------------------------------
+  useEffect(() => {
+    if (!isLoadedFromServer) return;
+    const dbPayload = {
+      shops,
+      employees,
+      attendanceRecords,
+      leaveRequests,
+      settings,
+      activityLogs,
+      activeShopId,
+      language,
+    };
+    // Sync with Node backend if available
+    fetch('/api/db', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dbPayload),
+    }).catch(() => {});
+
+    // Sync with PHP backend if running on standard PHP web hosting
+    fetch('api.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dbPayload),
+    }).catch(() => {});
+  }, [isLoadedFromServer, shops, employees, attendanceRecords, leaveRequests, settings, activityLogs, activeShopId, language]);
   useEffect(() => {
     localStorage.setItem('isolsm_is_logged_in', String(isLoggedIn));
   }, [isLoggedIn]);
