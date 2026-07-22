@@ -8,17 +8,55 @@ if (session_status() === PHP_SESSION_NONE) {
 $lang = isset($_SESSION['language']) ? $_SESSION['language'] : 'English';
 $dir = $lang === 'Urdu' ? 'rtl' : 'ltr';
 ?>
+<!DOCTYPE html>
+<html lang="<?php echo $lang === 'English' ? 'en' : 'ur'; ?>" dir="<?php echo $dir; ?>" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo getTranslation('invertiSol', $lang); ?> - <?php echo getTranslation('salaryManager', $lang); ?></title>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans for English, Noto Nastaliq Urdu/Noto Sans Arabic for Urdu -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: <?php echo $lang === 'Urdu' ? "'Noto Sans Arabic', sans-serif" : "'Plus Jakarta Sans', sans-serif"; ?>;
+        }
+        /* Custom Animations */
+        @keyframes scaleUp {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .animate-scaleUp { animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-shake { animation: shake 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="h-full bg-slate-50 text-slate-600 antialiased">
 <div class="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans" dir="<?php echo $dir; ?>">
     <div class="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <!-- Logo and Slogan -->
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-violet-600 text-white font-extrabold text-2xl shadow-xl shadow-violet-600/20 mb-6 animate-pulse">
-            iS
+        <div class="inline-flex items-center justify-center mb-6">
+            <?php if ($logoType === 'image_url'): ?>
+                <img src="<?php echo htmlspecialchars($logoValue); ?>" class="w-16 h-16 rounded-3xl object-cover shadow-xl shadow-violet-600/20 border border-slate-100 animate-pulse shrink-0" alt="Logo" referrerPolicy="no-referrer">
+            <?php else: ?>
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-violet-600 text-white font-extrabold text-2xl shadow-xl shadow-violet-600/20 select-none animate-pulse shrink-0">
+                    <?php echo htmlspecialchars($logoValue); ?>
+                </div>
+            <?php endif; ?>
         </div>
         <h2 class="text-3xl font-extrabold text-slate-800 tracking-tight">
-            <?php echo getTranslation('invertiSol', $lang); ?>
+            <?php echo htmlspecialchars($brandName); ?>
         </h2>
         <p class="mt-2 text-sm font-semibold text-violet-600 uppercase tracking-widest">
-            <?php echo getTranslation('salaryManager', $lang); ?>
+            <?php echo htmlspecialchars($brandSubtitle); ?>
         </p>
     </div>
 
@@ -49,7 +87,6 @@ $dir = $lang === 'Urdu' ? 'rtl' : 'ltr';
                         <button type="button" onclick="pressKey('<?php echo $i; ?>')" class="py-4 bg-slate-50 hover:bg-slate-100 active:scale-95 transition-all rounded-2xl font-extrabold text-lg text-slate-700 cursor-pointer focus:outline-none">
                             <?php echo $i; ?>
                         </button>
-                    <?php endphp; ?>
                     <?php endfor; ?>
                     
                     <button type="button" onclick="clearPin()" class="py-4 bg-rose-50 hover:bg-rose-100 text-rose-500 rounded-2xl font-black text-xs uppercase tracking-wider cursor-pointer focus:outline-none active:scale-95 transition-all">
@@ -100,3 +137,5 @@ document.addEventListener('keydown', (e) => {
     }
 });
 </script>
+</body>
+</html>

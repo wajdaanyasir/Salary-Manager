@@ -13,9 +13,21 @@ interface PINLoginProps {
   correctPin: string;
   language: AppLanguage;
   onLoginSuccess: () => void;
+  brandName?: string;
+  brandSubtitle?: string;
+  logoType?: 'emoji' | 'image_url';
+  logoValue?: string;
 }
 
-export default function PINLogin({ correctPin, language, onLoginSuccess }: PINLoginProps) {
+export default function PINLogin({
+  correctPin,
+  language,
+  onLoginSuccess,
+  brandName = 'InvertiSOL',
+  brandSubtitle = 'Salary Manager',
+  logoType = 'emoji',
+  logoValue = '💼',
+}: PINLoginProps) {
   const [pin, setPin] = useState<string>('');
   const [error, setError] = useState<boolean>(false);
   const [shake, setShake] = useState<boolean>(false);
@@ -74,38 +86,27 @@ export default function PINLogin({ correctPin, language, onLoginSuccess }: PINLo
             }
           `}</style>
 
-          {/* Overlapping Shaded Circular Logo */}
-          <div id="login-logo" className="w-16 h-16 relative flex items-center justify-center mb-4">
-            <svg viewBox="0 0 100 100" className="w-full h-full filter drop-shadow-md">
-              <defs>
-                <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#f97316" />
-                  <stop offset="100%" stopColor="#ea580c" />
-                </linearGradient>
-                <linearGradient id="lightOrangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#ffedd5" stopOpacity="0.8" />
-                  <stop offset="100%" stopColor="#ffb076" stopOpacity="0.3" />
-                </linearGradient>
-              </defs>
-              {/* Secondary overlapping transparent shape */}
-              <path
-                d="M15,50 C15,25 35,15 60,15 C85,15 85,45 85,60 C85,75 70,85 50,85 C30,85 15,75 15,50 Z"
-                fill="url(#lightOrangeGrad)"
-                transform="rotate(-15 50 50)"
+          {/* Overlapping Shaded Circular Logo or Custom Logo Image */}
+          <div id="login-logo" className="w-16 h-16 relative flex items-center justify-center mb-4 shrink-0">
+            {logoType === 'image_url' && logoValue ? (
+              <img
+                src={logoValue}
+                className="w-16 h-16 rounded-3xl object-cover shadow-lg border border-orange-100"
+                alt="Logo"
+                referrerPolicy="no-referrer"
               />
-              {/* Primary orange drop shape */}
-              <path
-                d="M25,50 C25,32 38,22 55,22 C72,22 75,40 75,55 C75,70 62,78 50,78 C38,78 25,68 25,50 Z"
-                fill="url(#orangeGrad)"
-              />
-            </svg>
+            ) : (
+              <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center text-3xl shadow-lg shadow-orange-500/20">
+                {logoValue || '💼'}
+              </div>
+            )}
           </div>
 
-          <h1 id="login-brand-name" className="text-2xl font-bold text-slate-800 tracking-tight leading-none mb-1">
-            {getTranslation('invertiSol', language)}
+          <h1 id="login-brand-name" className="text-2xl font-bold text-slate-800 tracking-tight leading-none mb-1 text-center">
+            {brandName}
           </h1>
-          <h2 id="login-app-subtitle" className="text-sm font-semibold text-orange-600 tracking-wide uppercase mb-6">
-            {getTranslation('salaryManager', language)}
+          <h2 id="login-app-subtitle" className="text-xs font-semibold text-orange-600 tracking-wide uppercase mb-6 text-center">
+            {brandSubtitle}
           </h2>
 
           <p id="login-instructions" className="text-xs font-medium text-slate-400 mb-6 tracking-wide">

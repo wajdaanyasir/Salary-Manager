@@ -49,6 +49,10 @@ export interface SettingsState {
   workingDaysPerMonth: number;
   extraWorkRate: number; // Multiplier, e.g. 1.5
   securityPin: string; // 4-digit PIN, e.g. "1234"
+  brandName?: string;
+  brandSubtitle?: string;
+  logoType?: 'emoji' | 'image_url';
+  logoValue?: string;
 }
 
 export interface ActivityLog {

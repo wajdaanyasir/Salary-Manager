@@ -25,6 +25,12 @@ if (isset($settings['language'])) {
 $lang = isset($_SESSION['language']) ? $_SESSION['language'] : 'English';
 $dir = $lang === 'Urdu' ? 'rtl' : 'ltr';
 
+// Resolve branding and customizable brand parameters
+$brandName = isset($settings['brandName']) && trim($settings['brandName']) !== '' ? $settings['brandName'] : getTranslation('invertiSol', $lang);
+$brandSubtitle = isset($settings['brandSubtitle']) && trim($settings['brandSubtitle']) !== '' ? $settings['brandSubtitle'] : getTranslation('salaryManager', $lang);
+$logoType = isset($settings['logoType']) ? $settings['logoType'] : 'emoji';
+$logoValue = isset($settings['logoValue']) && trim($settings['logoValue']) !== '' ? $settings['logoValue'] : 'iS';
+
 // Resolve active shop
 if (!isset($_SESSION['active_shop_id'])) {
     // Get first available shop from database
@@ -96,12 +102,16 @@ if (!isset($_SESSION['is_logged_in']) || $_SESSION['is_logged_in'] !== true) {
     <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-100 flex-shrink-0 z-30 <?php echo $dir === 'rtl' ? 'right-0' : 'left-0'; ?>">
         <!-- Sidebar Brand Header -->
         <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-50">
-            <div class="w-10 h-10 rounded-2xl bg-violet-600 text-white flex items-center justify-center font-extrabold text-base shadow-lg shadow-violet-600/10">
-                iS
-            </div>
+            <?php if ($logoType === 'image_url'): ?>
+                <img src="<?php echo htmlspecialchars($logoValue); ?>" class="w-10 h-10 rounded-2xl object-cover shadow-lg shadow-violet-600/10 shrink-0" alt="Logo" referrerPolicy="no-referrer">
+            <?php else: ?>
+                <div class="w-10 h-10 rounded-2xl bg-violet-600 text-white flex items-center justify-center font-extrabold text-base shadow-lg shadow-violet-600/10 shrink-0 select-none">
+                    <?php echo htmlspecialchars($logoValue); ?>
+                </div>
+            <?php endif; ?>
             <div>
-                <h1 class="font-extrabold text-slate-800 text-sm tracking-tight leading-none"><?php echo getTranslation('invertiSol', $lang); ?></h1>
-                <span class="text-[9px] font-bold text-violet-600 uppercase tracking-widest block mt-1"><?php echo getTranslation('salaryManager', $lang); ?></span>
+                <h1 class="font-extrabold text-slate-800 text-sm tracking-tight leading-none"><?php echo htmlspecialchars($brandName); ?></h1>
+                <span class="text-[9px] font-bold text-violet-600 uppercase tracking-widest block mt-1"><?php echo htmlspecialchars($brandSubtitle); ?></span>
             </div>
         </div>
 
@@ -197,8 +207,14 @@ if (!isset($_SESSION['is_logged_in']) || $_SESSION['is_logged_in'] !== true) {
             <div class="bg-white w-64 h-full shadow-2xl flex flex-col p-5 space-y-6 animate-scaleUp">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-violet-600 text-white flex items-center justify-center font-black text-sm">iS</div>
-                        <span class="font-black text-slate-800 text-xs tracking-tight">Salary Manager</span>
+                        <?php if ($logoType === 'image_url'): ?>
+                            <img src="<?php echo htmlspecialchars($logoValue); ?>" class="w-8 h-8 rounded-xl object-cover shadow-md shrink-0" alt="Logo" referrerPolicy="no-referrer">
+                        <?php else: ?>
+                            <div class="w-8 h-8 rounded-xl bg-violet-600 text-white flex items-center justify-center font-black text-sm shrink-0 select-none">
+                                <?php echo htmlspecialchars($logoValue); ?>
+                            </div>
+                        <?php endif; ?>
+                        <span class="font-black text-slate-800 text-xs tracking-tight"><?php echo htmlspecialchars($brandName); ?></span>
                     </div>
                     <button onclick="toggleMobileNav()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer focus:outline-none">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>

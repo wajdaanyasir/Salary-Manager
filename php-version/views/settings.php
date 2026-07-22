@@ -73,6 +73,100 @@ $extraRateMultiplier = isset($settings['extraWorkRate']) ? floatval($settings['e
                 </div>
             </div>
 
+            <!-- Logo & Branding Customization -->
+            <div class="border-t border-slate-50 pt-4 space-y-4">
+                <h5 class="text-xs font-extrabold text-slate-700 tracking-tight uppercase"><?php echo $lang === 'Urdu' ? 'لوگو اور برانڈنگ' : 'Logo & Branding'; ?></h5>
+                <p class="text-[10px] font-bold text-slate-400 uppercase leading-relaxed"><?php echo $lang === 'Urdu' ? 'اپنے کاروبار کا نام، ذیلی عنوان اور متحرک لوگو تبدیل کریں' : 'Customize your business name, subtitle and dynamic logo'; ?></p>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1.5">
+                        <label class="text-[9px] font-bold text-slate-400 tracking-wider uppercase"><?php echo $lang === 'Urdu' ? 'برانڈ کا نام' : 'Brand Name'; ?></label>
+                        <input type="text" name="brandName" value="<?php echo htmlspecialchars(isset($settings['brandName']) ? $settings['brandName'] : 'InvertiSOL'); ?>" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-[9px] font-bold text-slate-400 tracking-wider uppercase"><?php echo $lang === 'Urdu' ? 'ایپ کا ذیلی عنوان' : 'App Subtitle'; ?></label>
+                        <input type="text" name="brandSubtitle" value="<?php echo htmlspecialchars(isset($settings['brandSubtitle']) ? $settings['brandSubtitle'] : 'Salary Manager'); ?>" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                </div>
+
+                <!-- Custom Logo File Upload -->
+                <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-700 uppercase"><?php echo $lang === 'Urdu' ? 'تصویر کا لوگو اپلوڈ کریں' : 'Upload Image Logo'; ?></span>
+                        <label class="cursor-pointer px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-[10px] font-bold transition-all shadow-md shadow-violet-600/10">
+                            <?php echo $lang === 'Urdu' ? 'تصویر منتخب کریں' : 'Choose File'; ?>
+                            <input type="file" id="php_logo_file_input" accept="image/*" class="hidden" onchange="handlePhpLogoUpload(this)">
+                        </label>
+                    </div>
+                    <div class="flex items-center gap-3 pt-1">
+                        <div id="php_logo_preview_container" class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                            <?php if (isset($settings['logoType']) && $settings['logoType'] === 'image_url' && !empty($settings['logoValue'])): ?>
+                                <img src="<?php echo htmlspecialchars($settings['logoValue']); ?>" class="w-full h-full object-cover">
+                            <?php else: ?>
+                                <span class="text-lg"><?php echo htmlspecialchars(isset($settings['logoValue']) ? $settings['logoValue'] : '💼'); ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <span class="text-[10px] text-slate-400 font-medium">
+                            <?php echo $lang === 'Urdu' ? 'تصویر اپلوڈ کرنے سے لوگو ازخود تبدیل ہو جائے گا' : 'Uploading an image will set it as your app logo'; ?>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1.5">
+                        <label class="text-[9px] font-bold text-slate-400 tracking-wider uppercase"><?php echo $lang === 'Urdu' ? 'لوگو کی قسم' : 'Logo Type'; ?></label>
+                        <select id="php_logo_type_select" name="logoType" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer">
+                            <option value="emoji" <?php echo (!isset($settings['logoType']) || $settings['logoType'] === 'emoji') ? 'selected' : ''; ?>><?php echo $lang === 'Urdu' ? 'ٹیکسٹ / ایموجی' : 'Text / Emoji'; ?></option>
+                            <option value="image_url" <?php echo (isset($settings['logoType']) && $settings['logoType'] === 'image_url') ? 'selected' : ''; ?>><?php echo $lang === 'Urdu' ? 'تصویر کا لنک' : 'Image URL'; ?></option>
+                        </select>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-[9px] font-bold text-slate-400 tracking-wider uppercase"><?php echo $lang === 'Urdu' ? 'لوگو مواد' : 'Logo Content'; ?></label>
+                        <input type="text" id="php_logo_value_input" name="logoValue" placeholder="💼 or URL" value="<?php echo htmlspecialchars(isset($settings['logoValue']) ? $settings['logoValue'] : 'iS'); ?>" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                </div>
+            </div>
+
+            <script>
+            function handlePhpLogoUpload(input) {
+                const file = input.files && input.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 300;
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > height) {
+                            if (width > maxDim) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            }
+                        } else {
+                            if (height > maxDim) {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        if (ctx) {
+                            ctx.drawImage(img, 0, 0, width, height);
+                            const dataUrl = canvas.toDataURL('image/png');
+                            document.getElementById('php_logo_type_select').value = 'image_url';
+                            document.getElementById('php_logo_value_input').value = dataUrl;
+                            document.getElementById('php_logo_preview_container').innerHTML = '<img src="' + dataUrl + '" class="w-full h-full object-cover">';
+                        }
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+            </script>
+
             <button type="submit" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs py-3.5 px-4 rounded-2xl transition-all shadow-lg shadow-violet-600/10 cursor-pointer focus:outline-none">
                 <?php echo getTranslation('saveChanges', $lang); ?>
             </button>

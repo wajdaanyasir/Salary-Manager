@@ -385,6 +385,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $extraRate = floatval($_POST['extraWorkRate'] ?? 1.5);
             $newPin = trim($_POST['securityPin'] ?? '');
 
+            $brandNameInput = trim($_POST['brandName'] ?? 'InvertiSOL');
+            $brandSubtitleInput = trim($_POST['brandSubtitle'] ?? 'Salary Manager');
+            $logoTypeInput = trim($_POST['logoType'] ?? 'emoji');
+            $logoValueInput = trim($_POST['logoValue'] ?? 'iS');
+
             // Language update
             $pdo->prepare("INSERT OR REPLACE INTO settings (key_name, val_value) VALUES ('language', ?)")->execute([$languageInput]);
             $_SESSION['language'] = $languageInput;
@@ -394,6 +399,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Extra rate
             $pdo->prepare("INSERT OR REPLACE INTO settings (key_name, val_value) VALUES ('extraWorkRate', ?)")->execute([strval($extraRate)]);
+
+            // Brand name, subtitle, logo
+            $pdo->prepare("INSERT OR REPLACE INTO settings (key_name, val_value) VALUES ('brandName', ?)")->execute([$brandNameInput]);
+            $pdo->prepare("INSERT OR REPLACE INTO settings (key_name, val_value) VALUES ('brandSubtitle', ?)")->execute([$brandSubtitleInput]);
+            $pdo->prepare("INSERT OR REPLACE INTO settings (key_name, val_value) VALUES ('logoType', ?)")->execute([$logoTypeInput]);
+            $pdo->prepare("INSERT OR REPLACE INTO settings (key_name, val_value) VALUES ('logoValue', ?)")->execute([$logoValueInput]);
 
             // Pin update if matches
             if ($newPin !== '') {

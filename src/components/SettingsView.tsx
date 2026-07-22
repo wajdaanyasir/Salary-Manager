@@ -16,6 +16,8 @@ import {
   KeyRound,
   Check,
   X,
+  Upload,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { AppLanguage, Shop, SettingsState } from '../types';
 import { getTranslation } from '../translations';
@@ -197,6 +199,238 @@ export default function SettingsView({
               onChange={(e) => onUpdateSettings({ extraWorkRate: parseFloat(e.target.value) || 1.5 })}
               className="w-20 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800 text-center focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
             />
+          </div>
+        </div>
+      </div>
+
+      {/* BRAND & LOGO SETTINGS */}
+      <div id="settings-brand-card" className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm space-y-6">
+        <div className="flex items-center gap-2 border-b border-slate-50 pb-3">
+          <Globe className="w-4 h-4 text-orange-600 shrink-0" />
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+            {language === 'English' ? 'Logo & Branding' : 'لوگو اور برانڈنگ'}
+          </h3>
+        </div>
+
+        <div className="space-y-5">
+          {/* Brand Name Input */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <h4 className="text-xs font-bold text-slate-700">
+                {language === 'English' ? 'Brand Name' : 'برانڈ کا نام'}
+              </h4>
+              <p className="text-[10px] text-slate-400 font-semibold">
+                {language === 'English' ? 'Appears on login and main headers' : 'لاگ ان اور مین ہیڈر پر ظاہر ہوتا ہے'}
+              </p>
+            </div>
+            <input
+              id="settings-brand-name"
+              type="text"
+              value={settings.brandName || 'InvertiSOL'}
+              onChange={(e) => onUpdateSettings({ brandName: e.target.value })}
+              className="w-full sm:w-64 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+            />
+          </div>
+
+          {/* Brand Subtitle Input */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-50 pt-4">
+            <div className="space-y-0.5">
+              <h4 className="text-xs font-bold text-slate-700">
+                {language === 'English' ? 'App Subtitle' : 'ایپ کا ذیلی عنوان'}
+              </h4>
+              <p className="text-[10px] text-slate-400 font-semibold">
+                {language === 'English' ? 'Secondary title for branding' : 'برانڈنگ کے لیے ثانوی عنوان'}
+              </p>
+            </div>
+            <input
+              id="settings-brand-subtitle"
+              type="text"
+              value={settings.brandSubtitle || 'Salary Manager'}
+              onChange={(e) => onUpdateSettings({ brandSubtitle: e.target.value })}
+              className="w-full sm:w-64 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+            />
+          </div>
+
+          {/* Upload Image Logo or Choose Emoji */}
+          <div className="flex flex-col gap-4 border-t border-slate-50 pt-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-0.5">
+                <h4 className="text-xs font-bold text-slate-700">
+                  {language === 'English' ? 'Upload Custom Logo Image' : 'کسٹم لوگو تصویر اپلوڈ کریں'}
+                </h4>
+                <p className="text-[10px] text-slate-400 font-semibold">
+                  {language === 'English'
+                    ? 'Upload any PNG, JPG or SVG image from your device'
+                    : 'اپنی ڈیوائس سے کوئی بھی PNG, JPG یا SVG تصویر اپلوڈ کریں'}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold shadow-md shadow-orange-600/20 active:scale-95 transition-all">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{language === 'English' ? 'Choose Image File' : 'تصویر منتخب کریں'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file || !file.type.startsWith('image/')) return;
+                      const reader = new FileReader();
+                      reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                          const canvas = document.createElement('canvas');
+                          const maxDim = 300;
+                          let width = img.width;
+                          let height = img.height;
+                          if (width > height) {
+                            if (width > maxDim) {
+                              height = Math.round((height * maxDim) / width);
+                              width = maxDim;
+                            }
+                          } else {
+                            if (height > maxDim) {
+                              width = Math.round((width * maxDim) / height);
+                              height = maxDim;
+                            }
+                          }
+                          canvas.width = width;
+                          canvas.height = height;
+                          const ctx = canvas.getContext('2d');
+                          if (ctx) {
+                            ctx.drawImage(img, 0, 0, width, height);
+                            const dataUrl = canvas.toDataURL('image/png');
+                            onUpdateSettings({
+                              logoType: 'image_url',
+                              logoValue: dataUrl,
+                            });
+                          }
+                        };
+                        if (event.target?.result) {
+                          img.src = event.target.result as string;
+                        }
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Live Logo Preview Box */}
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
+                  {settings.logoType === 'image_url' && settings.logoValue ? (
+                    <img
+                      src={settings.logoValue}
+                      className="w-full h-full object-cover rounded-2xl"
+                      alt="Logo Preview"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="text-2xl">{settings.logoValue || '💼'}</span>
+                  )}
+                </div>
+                <div>
+                  <h5 className="text-xs font-bold text-slate-800">
+                    {language === 'English' ? 'Current Logo Preview' : 'موجودہ لوگو کا پیش نظارہ'}
+                  </h5>
+                  <p className="text-[10px] text-slate-400 font-medium">
+                    {settings.logoType === 'image_url'
+                      ? (language === 'English' ? 'Custom Image Logo Active' : 'کسٹم تصویر لوگو فعال ہے')
+                      : (language === 'English' ? 'Text / Emoji Logo Active' : 'ٹیکسٹ / ایموجی لوگو فعال ہے')}
+                  </p>
+                </div>
+              </div>
+
+              {settings.logoType === 'image_url' && settings.logoValue && (
+                <button
+                  type="button"
+                  onClick={() => onUpdateSettings({ logoType: 'emoji', logoValue: '💼' })}
+                  className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-[10px] font-bold transition-all cursor-pointer"
+                >
+                  {language === 'English' ? 'Remove Image' : 'تصویر ہٹائیں'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Logo Type Selector */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-50 pt-4">
+            <div className="space-y-0.5">
+              <h4 className="text-xs font-bold text-slate-700">
+                {language === 'English' ? 'Logo Type' : 'لوگو کی قسم'}
+              </h4>
+              <p className="text-[10px] text-slate-400 font-semibold">
+                {language === 'English' ? 'Choose Emoji or a custom Image URL' : 'اموجی یا کسٹم امیج یو آر ایل منتخب کریں'}
+              </p>
+            </div>
+            <div className="bg-slate-50 p-1 rounded-xl flex items-center border border-slate-100 max-w-xs">
+              <button
+                onClick={() => onUpdateSettings({ logoType: 'emoji' })}
+                type="button"
+                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold cursor-pointer transition-all ${
+                  (settings.logoType || 'emoji') === 'emoji'
+                    ? 'bg-orange-600 text-white shadow-md shadow-orange-600/10'
+                    : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                {language === 'English' ? 'Text / Emoji' : 'ٹیکسٹ / ایموجی'}
+              </button>
+              <button
+                onClick={() => onUpdateSettings({ logoType: 'image_url' })}
+                type="button"
+                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold cursor-pointer transition-all ${
+                  settings.logoType === 'image_url'
+                    ? 'bg-orange-600 text-white shadow-md shadow-orange-600/10'
+                    : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                {language === 'English' ? 'Image URL' : 'تصویر کا لنک'}
+              </button>
+            </div>
+          </div>
+
+          {/* Logo Value input depending on Type */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-50 pt-4">
+            <div className="space-y-0.5">
+              <h4 className="text-xs font-bold text-slate-700">
+                {(settings.logoType || 'emoji') === 'emoji'
+                  ? (language === 'English' ? 'Logo Text / Emoji' : 'لوگو ٹیکسٹ / ایموجی')
+                  : (language === 'English' ? 'Logo Image URL' : 'لوگو تصویر کا لنک')}
+              </h4>
+              <p className="text-[10px] text-slate-400 font-semibold">
+                {(settings.logoType || 'emoji') === 'emoji'
+                  ? (language === 'English' ? 'Enter a short text or an emoji (e.g. 💼, 🏢, iS)' : 'مختصر ٹیکسٹ یا ایموجی درج کریں')
+                  : (language === 'English' ? 'Enter a valid image URL link or base64 data' : 'تصویر کا درست لنک یا ڈیٹا درج کریں')}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 w-full sm:w-64">
+              <input
+                id="settings-logo-value"
+                type="text"
+                placeholder={(settings.logoType || 'emoji') === 'emoji' ? '💼' : 'https://example.com/logo.png'}
+                value={settings.logoValue || ''}
+                onChange={(e) => onUpdateSettings({ logoValue: e.target.value })}
+                className="flex-1 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+              />
+              {(settings.logoType || 'emoji') === 'emoji' && (
+                <div className="flex gap-1">
+                  {['💼', '🏢', '💰', '⚡', '⭐'].map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => onUpdateSettings({ logoValue: emoji })}
+                      className="w-7 h-7 bg-slate-50 hover:bg-slate-100 active:scale-95 transition-all text-xs flex items-center justify-center rounded-lg border border-slate-100 cursor-pointer"
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

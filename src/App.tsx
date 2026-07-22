@@ -85,13 +85,26 @@ export default function App() {
   const [settings, setSettings] = useState<SettingsState>(() => {
     const saved = localStorage.getItem('isolsm_settings');
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* ignore */ }
+      try {
+        const parsed = JSON.parse(saved);
+        return {
+          brandName: 'InvertiSOL',
+          brandSubtitle: 'Salary Manager',
+          logoType: 'emoji',
+          logoValue: '💼',
+          ...parsed,
+        };
+      } catch (e) { /* ignore */ }
     }
     return {
       language: 'English',
       workingDaysPerMonth: 26,
       extraWorkRate: 1.5,
       securityPin: '1234',
+      brandName: 'InvertiSOL',
+      brandSubtitle: 'Salary Manager',
+      logoType: 'emoji',
+      logoValue: '💼',
     };
   });
 
@@ -538,6 +551,10 @@ export default function App() {
         correctPin={settings.securityPin}
         language={language}
         onLoginSuccess={() => setIsLoggedIn(true)}
+        brandName={settings.brandName || 'InvertiSOL'}
+        brandSubtitle={settings.brandSubtitle || 'Salary Manager'}
+        logoType={settings.logoType || 'emoji'}
+        logoValue={settings.logoValue || '💼'}
       />
     );
   }
@@ -559,13 +576,28 @@ export default function App() {
       <main id="main-content-canvas" className="flex-1 overflow-y-auto h-screen p-4 md:p-8 space-y-6">
         {/* Top Header Row bar */}
         <header id="main-header-bar" className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <div className="space-y-0.5">
-            <h1 id="main-app-title" className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2 uppercase">
-              {language === 'English' ? 'InvertiSOL Salary Manager' : 'انورٹی سول سیلری مینیجر'}
-            </h1>
-            <p id="active-branch-sublabel" className="text-xs font-bold text-orange-600 tracking-wide uppercase">
-              {activeShopTitle}
-            </p>
+          <div className="flex items-center gap-3">
+            {settings.logoType === 'image_url' && settings.logoValue ? (
+              <img
+                src={settings.logoValue}
+                className="w-10 h-10 rounded-2xl object-cover shadow-sm border border-slate-100 shrink-0"
+                alt="Logo"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-2xl bg-orange-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md shadow-orange-500/15 shrink-0 select-none">
+                {settings.logoValue || '💼'}
+              </div>
+            )}
+            <div className="space-y-0.5">
+              <h1 id="main-app-title" className="text-sm md:text-base font-black text-slate-900 tracking-tight flex items-center gap-1.5 uppercase">
+                <span>{settings.brandName || 'InvertiSOL'}</span>
+                <span className="text-orange-600 font-bold">{settings.brandSubtitle || 'Salary Manager'}</span>
+              </h1>
+              <p id="active-branch-sublabel" className="text-[10px] font-black text-slate-400 tracking-wider uppercase">
+                {activeShopTitle}
+              </p>
+            </div>
           </div>
           <div className="hidden sm:block text-right">
             <p className="text-xs font-bold text-slate-400">
